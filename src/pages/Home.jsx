@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { createProduct, fetchCategories, fetchProducts, fetchProductsByCategory } from "../api/products.js"
+import { createProduct, deleteProduct, fetchCategories, fetchProducts, fetchProductsByCategory } from "../api/products.js"
 import ProductCard from "../components/ProductCard.jsx"
 import ProductDetail from "../components/ProductDetail.jsx"
 import AddProductForm from "../components/AddProductForm.jsx"
@@ -24,6 +24,7 @@ function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
+  const [deleteError, setDeleteError] = useState(null)
 
   // The Back and Forward buttons change the URL, so read it again
   useEffect(() => {
@@ -87,6 +88,19 @@ function Home() {
     setProducts((current) => [product, ...current])
   }
 
+  // Optimistic delete: remove the card straight away, then put it back if the server says no
+  async function handleDelete(id) {
+    const previous = products
+    setProducts((current) => current.filter((product) => product.id !== id))
+    setDeleteError(null)
+    try {
+      await deleteProduct(id)
+    } catch (err) {
+      setProducts(previous)
+      setDeleteError("Could not delete: " + err.message + ". The product was put back.")
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
@@ -109,6 +123,12 @@ function Home() {
 
       {selectedId !== null && <ProductDetail id={selectedId} onClose={() => setSelectedId(null)} />}
 
+      {deleteError && (
+        <p role="alert" className="rounded border border-yellow-300 bg-yellow-50 p-3 text-yellow-800">
+          {deleteError}
+        </p>
+      )}
+
       {loading && <p>Loading products...</p>}
       {error && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-700">
@@ -120,7 +140,7 @@ function Home() {
           <p className="text-sm text-gray-600">{total} products</p>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} onOpen={setSelectedId} />
+              <ProductCard key={product.id} product={product} onOpen={setSelectedId} onDelete={handleDelete} />
             ))}
           </ul>
           <nav aria-label="Pagination" className="flex items-center justify-center gap-3">

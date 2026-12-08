@@ -1,4 +1,4 @@
-function ProductCard({ product, onOpen }) {
+function ProductCard({ product, onOpen, onDelete }) {
   return (
     <li className="flex flex-col rounded-lg bg-white p-3 shadow">
       {product.thumbnail ? (
@@ -9,9 +9,14 @@ function ProductCard({ product, onOpen }) {
       <h3 className="font-semibold">{product.title}</h3>
       <p className="text-sm text-gray-500">{product.category}</p>
       <p className="mb-2 font-bold">${product.price}</p>
-      <button type="button" onClick={() => onOpen(product.id)} className="mt-auto rounded bg-blue-600 px-3 py-1 text-white">
-        Details
-      </button>
+      <div className="mt-auto flex gap-2">
+        <button type="button" onClick={() => onOpen(product.id)} className="flex-1 rounded bg-blue-600 px-3 py-1 text-white">
+          Details
+        </button>
+        <button type="button" onClick={() => onDelete(product.id)} className="rounded bg-red-600 px-3 py-1 text-white">
+          Delete
+        </button>
+      </div>
     </li>
   )
 }

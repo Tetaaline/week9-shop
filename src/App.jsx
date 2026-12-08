@@ -1,9 +1,7 @@
+import Home from "./pages/Home.jsx"
+
 function App() {
-  return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-3xl font-bold">Mini-shop data layer</h1>
-    </main>
-  )
+  return <Home />
 }
 
 export default App

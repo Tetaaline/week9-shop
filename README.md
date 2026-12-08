@@ -1,16 +1,30 @@
-# React + Vite
+# Mini-shop data layer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Class session:** Week 9 – Day 1: Data Fetching in React
 
-Currently, two official plugins are available:
+**Author:** Teta Aline
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+A small shop that gets its products from the [DummyJSON](https://dummyjson.com) products API (React + Vite + Tailwind CSS v4 + axios):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `src/api/client.js`: one axios instance with two interceptors, one logging each request while developing and one turning errors into one clear message.
+- `src/api/products.js`: `fetchProducts`, `fetchProduct`, `fetchCategories`, `fetchProductsByCategory`, `searchProducts`, `createProduct` (POST `/products/add`) and `deleteProduct`.
+- `useProducts({ category, limit, skip })` and `useProduct(id)`: `useEffect` + `AbortController`, returning `{ data, loading, error }`.
+- The home page loads the categories and the products **in parallel** with `Promise.all`.
+- The category and page are kept in the URL (`?category=smartphones&page=2`), so refresh and the Back button work.
+- "Details" opens a panel (`useProduct`) with more products from the same category (`useProducts`).
+- "Add product" puts the new product at the top. "Delete" removes the card straight away and puts it back if the server refuses (optimistic delete with rollback).
 
-## Expanding the Oxlint configuration
+**Note:** DummyJSON only *simulates* saving. Added and deleted products are not really stored, so after a refresh the list is back to normal. Deleting a product you just added always fails (the server never saved it), which shows the rollback.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+See [NOTES.md](NOTES.md) for the limits of fetching in `useEffect`.
+
+## How to run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open the console to see the `[api]` request logs.

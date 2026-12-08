@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { fetchCategories, fetchProducts, fetchProductsByCategory } from "../api/products.js"
+import { createProduct, fetchCategories, fetchProducts, fetchProductsByCategory } from "../api/products.js"
 import ProductCard from "../components/ProductCard.jsx"
 import ProductDetail from "../components/ProductDetail.jsx"
+import AddProductForm from "../components/AddProductForm.jsx"
 
 const PAGE_SIZE = 12
 
@@ -79,6 +80,13 @@ function Home() {
     setFilters(next)
   }
 
+  async function handleAdd(newProduct) {
+    const created = await createProduct(newProduct)
+    // DummyJSON gives every new product id 195, so we make our own id to keep the keys unique
+    const product = { ...created, id: Date.now(), category: "new" }
+    setProducts((current) => [product, ...current])
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
@@ -96,6 +104,8 @@ function Home() {
           ))}
         </select>
       </label>
+
+      <AddProductForm onAdd={handleAdd} />
 
       {selectedId !== null && <ProductDetail id={selectedId} onClose={() => setSelectedId(null)} />}
 

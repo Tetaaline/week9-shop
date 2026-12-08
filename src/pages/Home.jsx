@@ -5,15 +5,33 @@ import ProductDetail from "../components/ProductDetail.jsx"
 
 const PAGE_SIZE = 12
 
+// Read ?category= and ?page= from the address bar
+function readUrl() {
+  const params = new URLSearchParams(window.location.search)
+  return {
+    category: params.get("category") || "",
+    page: Number(params.get("page")) || 1,
+  }
+}
+
 function Home() {
-  const [category, setCategory] = useState("")
-  const page = 1
+  const [filters, setFilters] = useState(readUrl)
+  const { category, page } = filters
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
+
+  // The Back and Forward buttons change the URL, so read it again
+  useEffect(() => {
+    function handlePopState() {
+      setFilters(readUrl())
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -48,13 +66,28 @@ function Home() {
     return () => controller.abort()
   }, [category, page])
 
+  function updateFilters(next) {
+    const params = new URLSearchParams()
+    if (next.category) {
+      params.set("category", next.category)
+    }
+    if (next.page > 1) {
+      params.set("page", next.page)
+    }
+    const query = params.toString()
+    window.history.pushState(null, "", query ? "?" + query : window.location.pathname)
+    setFilters(next)
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-6">
       <h1 className="text-3xl font-bold">Mini-shop data layer</h1>
 
       <label className="flex max-w-xs flex-col gap-1 text-sm">
         Category
-        <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded border p-2">
+        <select value={category} onChange={(event) => updateFilters({ category: event.target.value, page: 1 })} className="rounded border p-2">
           <option value="">All products</option>
           {categories.map((item) => (
             <option key={item.slug} value={item.slug}>
@@ -80,6 +113,27 @@ function Home() {
               <ProductCard key={product.id} product={product} onOpen={setSelectedId} />
             ))}
           </ul>
+          <nav aria-label="Pagination" className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => updateFilters({ category, page: page - 1 })}
+              disabled={page <= 1}
+              className="rounded border bg-white px-3 py-1 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span>
+              Page {page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => updateFilters({ category, page: page + 1 })}
+              disabled={page >= totalPages}
+              className="rounded border bg-white px-3 py-1 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </nav>
         </>
       )}
     </main>
